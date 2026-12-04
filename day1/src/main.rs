@@ -5,10 +5,10 @@ fn main() {
 
     let parsed = parse(input);
     let part1 = part1(&parsed);
-    println!("Part 1: {}", part1);
+    println!("Part 1: {}", part1); // 289762200
 
     let part2 = part2(&parsed);
-    println!("Part 2: {}", part2);
+    println!("Part 2: {}", part2); // 67156852
 }
 
 fn parse(input: &str) -> Vec<u32> {
