@@ -1,6 +1,3 @@
-use itertools::iproduct;
-use ndarray::{Array2, s};
-
 fn main() {
     let input = include_str!("input.txt");
 
@@ -20,26 +17,20 @@ fn parse(input: &str) -> Vec<Vec<usize>> {
 
 fn part1(lines: Vec<Vec<usize>>) -> usize {
     let dim = lines.len();
-    let grid = Array2::from_shape_vec((dim, dim), lines.into_iter().flatten().collect()).unwrap();
+    let mut count = 0;
 
-    let conv = (2..=dim)
-        .map(|d| {
-            let view_dim = dim - d;
-            let kernel = kernel(d);
+    for d in 2..=dim {
+        for j in 0..(dim - d + 1) {
+            for i in 0..(dim - d + 1) {
+                count += lines[j][i]
+                    & lines[j][i + d - 1]
+                    & lines[j + d - 1][i]
+                    & lines[j + d - 1][i + d - 1];
+            }
+        }
+    }
 
-            // println!("Kernel for d = {}: {:?}", d, kernel);
-            iproduct!(0..=view_dim, 0..=view_dim)
-                .map(|(i, j)| {
-                    let slice = grid.slice(s![i..i + d, j..j + d]);
-                    // println!("Slice at ({}, {}): {:?}", i, j, slice);
-                    slice.dot(&kernel).sum()
-                })
-                .collect::<Vec<_>>()
-        })
-        .flatten()
-        .collect::<Vec<_>>();
-
-    conv.iter().filter(|x| **x == 8).count()
+    count
 }
 
 fn map_char(c: char) -> usize {
@@ -48,15 +39,6 @@ fn map_char(c: char) -> usize {
         '.' => 0,
         _ => panic!("Unexpected character '{}'", c),
     }
-}
-
-fn kernel(dim: usize) -> Array2<usize> {
-    let mut k = Array2::zeros((dim, dim));
-    k[[0, 0]] = 1;
-    k[[dim - 1, dim - 1]] = 1;
-    k[[0, dim - 1]] = 1;
-    k[[dim - 1, 0]] = 1;
-    k
 }
 
 #[cfg(test)]
