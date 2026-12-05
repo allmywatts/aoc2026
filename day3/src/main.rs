@@ -5,6 +5,9 @@ fn main() {
     let part1 = part1(lines);
 
     println!("{:?}", part1);
+
+    let part2 = part2(parse(input));
+    println!("{:?}", part2);
 }
 
 fn parse(input: &str) -> Vec<Vec<usize>> {
@@ -26,6 +29,35 @@ fn part1(lines: Vec<Vec<usize>>) -> usize {
                     & lines[j][i + d - 1]
                     & lines[j + d - 1][i]
                     & lines[j + d - 1][i + d - 1];
+            }
+        }
+    }
+
+    count
+}
+
+fn part2(lines: Vec<Vec<usize>>) -> usize {
+    let dim = lines.len();
+    let mut count = 0;
+
+    for d in 2..=dim {
+        for j in 0..(dim - d + 1) {
+            for i in 0..(dim - d + 1) {
+                count += lines[j][i]
+                    & lines[j][i + d - 1]
+                    & lines[j + d - 1][i]
+                    & lines[j + d - 1][i + d - 1];
+
+                if d == 2 {
+                    continue;
+                }
+
+                for rot in 1..d - 1 {
+                    count += lines[j][i + rot]
+                        & lines[j + rot][i + d - 1]
+                        & lines[j + d - 1][i + d - 1 - rot]
+                        & lines[j + d - 1 - rot][i];
+                }
             }
         }
     }
@@ -98,5 +130,21 @@ mod tests {
         let lines = parse(input);
         let result = part1(lines);
         assert_eq!(result, 30);
+    }
+
+    #[test]
+    fn test_part2_1() {
+        let input = r#"
+        #######
+        #######
+        #######
+        #######
+        #######
+        #######
+        #######
+        "#;
+        let lines = parse(input);
+        let result = part2(lines);
+        assert_eq!(result, 196);
     }
 }
