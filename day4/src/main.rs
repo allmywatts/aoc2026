@@ -1,10 +1,10 @@
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 fn main() {
     let input = include_str!("input.txt");
 
     println!("Part 1: {}", part1(input)); // 8048
-    // println!("Part 2: {}", part2(input)) // too slow
+    println!("Part 2: {}", part2(input)) // too slow
 }
 
 fn part1(input: &str) -> usize {
@@ -17,65 +17,89 @@ fn part1(input: &str) -> usize {
 
 fn part2(input: &str) -> usize {
     let joined = input.trim().replace("\n", "");
-    println!("{}", joined);
     line_instructions(&joined)
 }
 
 fn line_instructions(line: &str) -> usize {
-    let len = line.len();
+    // let mut given: HashMap<usize, char> = line.chars().enumerate().collect();
+    // // We take a character
+    // // We start repeating it at "instruction_length" steps
+    // // OK if we hit same character or empty slot in "given" hashmap
+    // // Increase step size if we hit different character
+    // // Finishing condition: we hit all the characters in given <- how to formulate this (drain given_indexes?)
 
-    let mut given: Vec<Vec<usize>> = (0..6).map(|_| Vec::new()).collect();
+    // let mut instruction_length = 1;
 
-    for (i, c) in line.chars().enumerate() {
-        if c == '?' {
-            continue;
-        }
-        given[index(c)].push(i);
-    }
+    // 'outer: loop {
+    //     let mut given_indexes = given.keys().copied().collect::<Vec<usize>>();
+    //     let curr = given_indexes.remove(0);
+    //     let current_char = given.get(&curr).unwrap();
+    //     let pointer = curr % instruction_length;
 
-    let unique_line_chars = given.iter().filter(|v| !v.is_empty()).count();
+    //     'inner: loop {
+    //         if given_indexes.is_empty() {
+    //             break 'outer;
+    //         }
 
-    if unique_line_chars == 0 || unique_line_chars == 1 {
+    //         if let Some(c) = given.get(&pointer) {
+    //             if c != current_char {
+    //                 break;
+    //             }
+    //         }
+    //     }
+
+    //     instruction_length += 1;
+
+    //     if instruction_length > line.len() {
+    //         panic!("Did not find a solution");
+    //     }
+    // }
+
+    // instruction_length
+
+    // Let's make a vec of sets (buckets), for instruction size, each bucket may only have 1 color
+
+    let valid_chars = line.chars().filter(|c| *c != '?').collect::<Vec<char>>();
+
+    let given_colors = valid_chars
+        .iter()
+        .copied()
+        .collect::<HashSet<char>>()
+        .iter()
+        .count();
+
+    if given_colors == 0 || given_colors == 1 {
         return 1;
     }
 
-    for min in unique_line_chars..len {
-        let mut solution: Vec<Vec<usize>> = (0..6).map(|_| Vec::new()).collect();
+    let mut instruction_size = 2;
 
-        for i in 0..6 {
-            let color = &given[i];
+    'outer: loop {
+        let mut buckets: HashMap<usize, HashSet<char>> = HashMap::new();
 
-            if color.is_empty() {
+        for (idx, c) in line.chars().enumerate() {
+            if c == '?' {
                 continue;
             }
 
-            let modded = color.iter().map(|o| o % min).collect::<HashSet<usize>>();
+            let bucket = buckets
+                .entry(idx % instruction_size)
+                .or_insert(HashSet::new());
+            bucket.insert(c);
 
-            for occurence in modded {
-                let mut occurence_mods = occurence;
-
-                while occurence_mods < len {
-                    if !solution[i].contains(&occurence_mods) {
-                        solution[i].push(occurence_mods);
-                    }
-                    occurence_mods += min;
-                }
+            if bucket.len() > 1 {
+                instruction_size += 1;
+                break;
             }
         }
 
-        let mut fin = solution.into_iter().flatten().collect::<Vec<usize>>();
-
-        let len1 = fin.len();
-
-        fin.sort();
-        fin.dedup();
-
-        if len1 == fin.len() {
-            return min;
+        if buckets.iter().all(|b| b.1.len() < 2) {
+            // println!("{}, {}, {:?}", line, instruction_size, buckets);
+            break 'outer;
         }
     }
 
-    len
+    instruction_size
 }
 
 fn index(c: char) -> usize {
