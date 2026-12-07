@@ -3,25 +3,22 @@ use std::collections::HashSet;
 fn main() {
     let input = include_str!("input.txt");
 
-    println!("Part 1: {}", part1(input));
+    println!("Part 1: {}", part1(input)); // 8048
+    // println!("Part 2: {}", part2(input)) // too slow
 }
 
 fn part1(input: &str) -> usize {
-    let lines = input.trim().lines().map(|line| line.trim());
+    input
+        .trim()
+        .lines()
+        .map(|line| line_instructions(line.trim()))
+        .sum()
+}
 
-    let mut sum = 0;
-    for line in lines {
-        let instructions = line_instructions(line);
-        println!("{}: {}", line, instructions);
-        sum += instructions;
-    }
-
-    sum
-    // input
-    //     .trim()
-    //     .lines()
-    //     .map(|line| line_instructions(line.trim()))
-    //     .sum()
+fn part2(input: &str) -> usize {
+    let joined = input.trim().replace("\n", "");
+    println!("{}", joined);
+    line_instructions(&joined)
 }
 
 fn line_instructions(line: &str) -> usize {
@@ -66,7 +63,6 @@ fn line_instructions(line: &str) -> usize {
             }
         }
 
-        println!("{:?}", solution);
         let mut fin = solution.into_iter().flatten().collect::<Vec<usize>>();
 
         let len1 = fin.len();
@@ -74,12 +70,12 @@ fn line_instructions(line: &str) -> usize {
         fin.sort();
         fin.dedup();
 
-        if len1 == len && fin.len() == len {
+        if len1 == fin.len() {
             return min;
         }
     }
 
-    0
+    len
 }
 
 fn index(c: char) -> usize {
@@ -102,8 +98,13 @@ mod tests {
     fn test_part1_1() {
         let input = r#"
         rgbrgbrgbr
+        ?rv
+        o??v???y
+        ??bg?v??
+        ??b?????
+        ???
         "#;
 
-        assert_eq!(part1(input), 3);
+        assert_eq!(part1(input), 16);
     }
 }
