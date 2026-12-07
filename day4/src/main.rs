@@ -4,7 +4,7 @@ fn main() {
     let input = include_str!("input.txt");
 
     println!("Part 1: {}", part1(input)); // 8048
-    println!("Part 2: {}", part2(input)) // too slow
+    println!("Part 2: {}", part2(input)); // 1846
 }
 
 fn part1(input: &str) -> usize {
@@ -21,52 +21,11 @@ fn part2(input: &str) -> usize {
 }
 
 fn line_instructions(line: &str) -> usize {
-    // let mut given: HashMap<usize, char> = line.chars().enumerate().collect();
-    // // We take a character
-    // // We start repeating it at "instruction_length" steps
-    // // OK if we hit same character or empty slot in "given" hashmap
-    // // Increase step size if we hit different character
-    // // Finishing condition: we hit all the characters in given <- how to formulate this (drain given_indexes?)
-
-    // let mut instruction_length = 1;
-
-    // 'outer: loop {
-    //     let mut given_indexes = given.keys().copied().collect::<Vec<usize>>();
-    //     let curr = given_indexes.remove(0);
-    //     let current_char = given.get(&curr).unwrap();
-    //     let pointer = curr % instruction_length;
-
-    //     'inner: loop {
-    //         if given_indexes.is_empty() {
-    //             break 'outer;
-    //         }
-
-    //         if let Some(c) = given.get(&pointer) {
-    //             if c != current_char {
-    //                 break;
-    //             }
-    //         }
-    //     }
-
-    //     instruction_length += 1;
-
-    //     if instruction_length > line.len() {
-    //         panic!("Did not find a solution");
-    //     }
-    // }
-
-    // instruction_length
-
-    // Let's make a vec of sets (buckets), for instruction size, each bucket may only have 1 color
-
-    let valid_chars = line.chars().filter(|c| *c != '?').collect::<Vec<char>>();
-
-    let given_colors = valid_chars
-        .iter()
-        .copied()
+    let given_colors = line
+        .chars()
+        .filter(|c| *c != '?')
         .collect::<HashSet<char>>()
-        .iter()
-        .count();
+        .len();
 
     if given_colors == 0 || given_colors == 1 {
         return 1;
@@ -74,7 +33,7 @@ fn line_instructions(line: &str) -> usize {
 
     let mut instruction_size = 2;
 
-    'outer: loop {
+    loop {
         let mut buckets: HashMap<usize, HashSet<char>> = HashMap::new();
 
         for (idx, c) in line.chars().enumerate() {
@@ -82,9 +41,7 @@ fn line_instructions(line: &str) -> usize {
                 continue;
             }
 
-            let bucket = buckets
-                .entry(idx % instruction_size)
-                .or_insert(HashSet::new());
+            let bucket = buckets.entry(idx % instruction_size).or_default();
             bucket.insert(c);
 
             if bucket.len() > 1 {
@@ -95,23 +52,11 @@ fn line_instructions(line: &str) -> usize {
 
         if buckets.iter().all(|b| b.1.len() < 2) {
             // println!("{}, {}, {:?}", line, instruction_size, buckets);
-            break 'outer;
+            break;
         }
     }
 
     instruction_size
-}
-
-fn index(c: char) -> usize {
-    match c {
-        'r' => 0,
-        'o' => 1,
-        'y' => 2,
-        'g' => 3,
-        'b' => 4,
-        'v' => 5,
-        _ => panic!("Invalid character: {}", c),
-    }
 }
 
 #[cfg(test)]
